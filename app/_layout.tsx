@@ -9,6 +9,7 @@ import { useFonts } from 'expo-font';
 import { colors, fontAssets, fonts, radius, spacing } from '../src/ui/theme';
 import { useDatabase } from '../src/db/useDatabase';
 import { ToastProvider } from '../src/ui/components/Toast';
+import * as Notifications from '../src/repos/notifications';
 import { useAutoSalary } from '../src/features/salary/useSalary';
 import { useLockState } from '../src/features/security/useLockState';
 import { LockScreen } from './lock';
@@ -22,6 +23,12 @@ export default function RootLayout() {
   const [unlocked, setUnlocked] = useState(() => !(hasPin && enabled));
 
   useAutoSalary();
+
+  // Request notification permission on app start (native builds only, not Expo Go)
+  useEffect(() => {
+    if (isExpoGo()) return;
+    Notifications.requestPermissionAsync();
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontsError) {
